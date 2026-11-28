@@ -1,0 +1,3 @@
+192.0.2.123 - testuser [19/Jul/2026:10:20:01 +0000] "GET /pipeline-verify-a HTTP/1.1" 200 111 "-" "curl/8.0"
+192.0.2.124 - testuser [19/Jul/2026:10:20:02 +0000] "POST /pipeline-verify-b HTTP/1.1" 201 222 "-" "curl/8.0"
+192.0.2.125 - testuser [19/Jul/2026:10:20:03 +0000] "GET /pipeline-verify-c HTTP/1.1" 500 333 "-" "curl/8.0"

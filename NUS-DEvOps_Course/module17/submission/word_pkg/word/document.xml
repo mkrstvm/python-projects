@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>AWS Basic Services and CLI Assignment Report</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Student: mkrs</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Date: 2026-08-09</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Course: Module 17 - AWS DevOps</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Overview</w:t></w:r></w:p>
+    <w:p><w:r><w:t>This report summarizes the AWS services used in the assignment and the key observations made while working with the AWS Console and AWS CLI.</w:t></w:r></w:p>
+    <w:p><w:r><w:t>AWS Services Used</w:t></w:r></w:p>
+    <w:p><w:r><w:t>- IAM: Used for authentication and access management.</w:t></w:r></w:p>
+    <w:p><w:r><w:t>- EC2: Used to create and run a virtual server instance named my-first-ec2.</w:t></w:r></w:p>
+    <w:p><w:r><w:t>- S3: Used to create a storage bucket and upload test files.</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Key Observations</w:t></w:r></w:p>
+    <w:p><w:r><w:t>- The AWS Console and AWS CLI both interact with the same underlying AWS APIs.</w:t></w:r></w:p>
+    <w:p><w:r><w:t>- Resources created in the AWS Console can also be managed using the AWS CLI.</w:t></w:r></w:p>
+    <w:p><w:r><w:t>- EC2 is used for computing resources, while S3 is used for object storage and file management.</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Reflection</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Using both the AWS Console and CLI demonstrates how AWS supports DevOps practices. The Console is useful for visual management, while the CLI enables automation, scripting, and repeatable infrastructure operations. This is an important foundation for Infrastructure as Code and DevOps workflows.</w:t></w:r></w:p>
+    <w:sectPr/></w:body>
+</w:document>

@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: processor-cluster
+  labels:
+    app: background-processor
+spec:
+  replicas: 4
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 2
+  selector:
+    matchLabels:
+      component: background-job
+  template:
+    metadata:
+      labels:
+        component: background-job
+    spec:
+      containers:
+      - name: job-container
+        image: busybox:1.28
+        command: ["sh", "-c", "while true; do echo processing; sleep 10; done"]
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"

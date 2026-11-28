@@ -1,0 +1,140 @@
+GlobalLogistics Corp: Multi-Cloud and Hybrid Architecture Proposal
+Required Assignment 16.2
+Date: 2026-08-02
+
+============================================================
+Architecture Diagram (Mapped to the 3 Workload Requirements)
+============================================================
+
+```mermaid
+flowchart TB
+    U[Global Users] --> G[Global Traffic Layer<br/>DNS/GSLB + CDN + WAF]
+
+    subgraph T1[TASK 1: Core Route-Optimisation Algorithm]
+      T1A[Python workload with custom OS kernel + GPU tuning]
+      T1B[Primary: Private Cloud IaaS GPU]
+      T1C[Burst: Public Cloud IaaS GPU]
+      T1A --> T1B
+      T1B <--> T1C
+    end
+
+    subgraph T2[TASK 2: Customer Tracking Portal]
+      T2A[Needs instant worldwide scaling]
+      T2B[Multi-Cloud Public PaaS<br/>Cloud A + Cloud B, multi-region]
+      T2C[Managed AI analytics for delivery-time prediction]
+      T2D[Automatic failover if one cloud/region is down]
+      T2A --> T2B
+      T2B --> T2C
+      T2B --> T2D
+    end
+
+    subgraph T3[TASK 3: Payroll and Accounting]
+      T3A[Highly sensitive financial records]
+      T3B[Hybrid deployment with in-country data residency]
+      T3C[Private/compliant app tier + residency-locked database]
+      T3D[Customer-controlled encryption keys and IAM policy]
+      T3A --> T3B
+      T3B --> T3C
+      T3C --> T3D
+    end
+
+    G --> T2B
+    T1B --> X[(Shared Data/Integration Layer)]
+    T1C --> X
+    T2B --> X
+    T3C --> X
+```
+
+Note: The diagram directly maps to the three workload requirements from the case study.
+
+
+===============================================
+Task 1: Delivery and Deployment Model Selection
+===============================================
+
+Workload 1: Core route-optimisation algorithm (Python, custom kernel, GPU tuning)
+- Delivery Model: IaaS
+- Deployment Model: Hybrid Cloud
+- Justification:
+  - Requires deep OS-level control and kernel modifications, which fits IaaS.
+  - Requires specific GPU hardware and driver tuning.
+  - Hybrid model allows private controlled execution plus public cloud GPU burst capacity during peak demand.
+
+Workload 2: Customer-facing tracking portal (global instant scale + AI analytics)
+- Delivery Model: PaaS (plus managed AI services)
+- Deployment Model: Multi-Cloud Public
+- Justification:
+  - PaaS enables rapid autoscaling and global deployment with minimal infrastructure management overhead.
+  - Managed AI services accelerate delivery-time prediction capability.
+  - Multi-cloud design reduces dependency on a single provider and improves global resilience.
+
+Workload 3: Payroll and accounting platform (sensitive records + local residency laws)
+- Delivery Model: PaaS for application runtime, managed regional database services
+- Deployment Model: Hybrid Cloud
+- Justification:
+  - Residency laws require data to remain in approved local jurisdictions.
+  - Hybrid model keeps critical financial controls in private/compliant environments while using managed services where regulation permits.
+
+
+===================================================
+Task 2: Resilience and Multi-Cloud Strategy
+===================================================
+
+How resiliency is achieved:
+- The tracking portal is deployed active-active across two public cloud providers.
+- Each provider uses multiple regions.
+- DNS/GSLB uses health checks and weighted routing for traffic control.
+- Stateless web/API services scale independently; session state is externalized.
+- Data synchronization is handled through cross-cloud event streaming and replication.
+
+Outage mechanism (required):
+- If one provider or major region fails, health checks mark endpoints unhealthy.
+- DNS/GSLB automatically removes failed endpoints from rotation.
+- Traffic is shifted to healthy regions and/or the second cloud provider.
+- Service continuity is preserved while failed components recover.
+
+How vendor lock-in is reduced:
+- Containerized workloads for portability.
+- Infrastructure as Code modules separated by provider.
+- Open observability standards and neutral CI/CD patterns.
+- AI integration through a gateway abstraction to support multiple providers.
+
+
+====================================
+Task 3: Shared Responsibility Matrix
+====================================
+
++---------------------------------------------------------------+----------------+-------------------------+--------------------------------------------------------------+
+| Responsibility                                                | Cloud Provider | GlobalLogistics Corp    | Notes                                                        |
++---------------------------------------------------------------+----------------+-------------------------+--------------------------------------------------------------+
+| Physical security and cooling of server racks                 | Yes            | No                      | Provider manages data center facilities in public cloud.     |
+| Patching guest OS on route-optimization IaaS servers          | No             | Yes                     | Customer controls custom kernel and must patch guest OS.     |
+| Runtime dependencies/frameworks for tracking portal (PaaS)    | Mostly Yes     | Partial                 | Provider manages platform; customer manages app dependencies |
+| Application-level encryption                                  | Partial        | Yes                     | Provider offers tools; customer defines and enforces policy. |
+| IAM roles, access policy, least privilege                     | Partial        | Yes                     | Provider offers IAM service; customer configures permissions |
++---------------------------------------------------------------+----------------+-------------------------+--------------------------------------------------------------+
+
+
+=====================================================
+Task 4: Future-Proofing with IaC and Serverless
+=====================================================
+
+Infrastructure as Code strategy:
+- Use Terraform/OpenTofu to define networks, compute, IAM, databases, and monitoring.
+- Apply policy-as-code guardrails for residency, encryption, and tagging.
+- Integrate IaC pipelines into CI/CD for automated plans, approvals, and drift detection.
+
+Serverless strategy:
+- Use event-driven functions for shipment updates, notification fan-out, and lightweight AI enrichment.
+- Benefit: pay-per-use economics reduces idle costs.
+- Benefit: rapid deployment of microservices improves delivery speed.
+
+Outcome:
+- Faster provisioning, lower operational overhead, stronger consistency across cloud environments.
+
+
+=================
+Conclusion
+=================
+
+This architecture aligns each workload with an appropriate delivery and deployment model, provides concrete multi-cloud resilience, clearly defines shared-responsibility boundaries, and introduces practical IaC and serverless strategies for future scalability and cost optimization.

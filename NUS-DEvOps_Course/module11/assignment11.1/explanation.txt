@@ -1,0 +1,28 @@
+1. Identified Issues and Explanations
+Issue 1: Typrographical Error in the Image Name
+Location: Deployment spec.template.spec.containers[0].image
+
+Current Line: image: nginxx:latest
+
+Why it prevents the system from working: The image name has an extra 'x' (nginxx). When Kubernetes attempts to pull this image from Docker Hub (or your designated registry),
+ it will fail because the repository does not exist. 
+
+Issue 2: Invalid Memory Unit Suffix
+Location: Deployment spec.template.spec.containers[0].resources.limits.memory
+
+Current Line: memory: "128MiB"
+
+Why it prevents the system from working: Kubernetes uses specific binary/decimal SI suffixes for resource quantities. While Mi (Mebibytes) or M (Megabytes) are valid, MiB is not a recognized unit in Kubernetes API validation. If you try to apply this manifest, the Kubernetes API server will reject it outright with a validation parsing error, preventing the Deployment from being created at all.
+
+Issue 3: Mismatched Service Selector
+Location: Service spec.selector
+
+Current Line: app: portal-ui
+
+Why it prevents the system from working: A Kubernetes Service routes traffic to Pods by matching its spec.selector labels with the Pods' metadata.labels.
+
+The Deployment defines the Pod labels as app: web-server.
+
+The Service is looking for Pods labeled app: portal-ui.
+Because these do not match, the Service's Endpoints object will remain empty. Even if the Pods successfully started, 
+the LoadBalancer would have no backend targets to send web traffic to, resulting in HTTP 503 or connection timeout errors for users.

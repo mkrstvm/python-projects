@@ -1,0 +1,434 @@
+{
+  "version": "8.0.0",
+  "objects": [
+    {
+      "type": "dashboard",
+      "id": "production-logs-monitoring-dashboard",
+      "attributes": {
+        "title": "Production Webapp Logs Monitoring Dashboard",
+        "description": "Real-time operational tracking for production Nginx logs with request volume, error rates, geographic distribution, and performance metrics",
+        "panels": [
+          {
+            "version": "8.0.0",
+            "gridData": {
+              "x": 0,
+              "y": 0,
+              "w": 24,
+              "h": 15
+            },
+            "type": "visualization",
+            "embeddableConfig": {},
+            "panelIndex": "1",
+            "embeddableConfig": {
+              "vis": {
+                "params": {}
+              }
+            },
+            "panelRefName": "panel_1"
+          },
+          {
+            "version": "8.0.0",
+            "gridData": {
+              "x": 24,
+              "y": 0,
+              "w": 12,
+              "h": 15
+            },
+            "type": "visualization",
+            "embeddableConfig": {},
+            "panelIndex": "2",
+            "panelRefName": "panel_2"
+          },
+          {
+            "version": "8.0.0",
+            "gridData": {
+              "x": 0,
+              "y": 15,
+              "w": 24,
+              "h": 15
+            },
+            "type": "visualization",
+            "embeddableConfig": {},
+            "panelIndex": "3",
+            "panelRefName": "panel_3"
+          },
+          {
+            "version": "8.0.0",
+            "gridData": {
+              "x": 24,
+              "y": 15,
+              "w": 12,
+              "h": 15
+            },
+            "type": "visualization",
+            "embeddableConfig": {},
+            "panelIndex": "4",
+            "panelRefName": "panel_4"
+          }
+        ],
+        "timeRestore": true,
+        "timeFrom": "now-24h",
+        "timeTo": "now",
+        "refreshInterval": {
+          "pause": false,
+          "value": 10000
+        }
+      },
+      "references": []
+    },
+    {
+      "type": "visualization",
+      "id": "request-volume-line-chart",
+      "attributes": {
+        "title": "Real-Time Request Volume",
+        "description": "Line chart tracking request volume over time",
+        "visState": {
+          "title": "Real-Time Request Volume",
+          "type": "line",
+          "params": {
+            "grid": {
+              "categoryLines": false,
+              "valueAxis": null
+            },
+            "categoryAxes": [
+              {
+                "id": "CategoryAxis-1",
+                "type": "category",
+                "position": "bottom",
+                "show": true,
+                "style": {},
+                "scale": {
+                  "type": "linear"
+                },
+                "labels": {
+                  "show": true,
+                  "truncate": 100
+                },
+                "title": {}
+              }
+            ],
+            "valueAxes": [
+              {
+                "id": "ValueAxis-1",
+                "name": "Left",
+                "type": "value",
+                "position": "left",
+                "show": true,
+                "style": {},
+                "scale": {
+                  "type": "linear",
+                  "mode": "normal"
+                },
+                "labels": {
+                  "show": true,
+                  "rotate": 0,
+                  "overwriteColor": false,
+                  "color": "black"
+                },
+                "title": {
+                  "text": "Request Count"
+                }
+              }
+            ],
+            "seriesParams": [
+              {
+                "show": true,
+                "type": "line",
+                "interpolate": "linear",
+                "valueAxis": "ValueAxis-1",
+                "drawLinesBetweenPoints": true,
+                "lineWidth": 2,
+                "showCircles": true
+              }
+            ],
+            "addTooltip": true,
+            "addLegend": true,
+            "legendPosition": "right",
+            "isDonut": false,
+            "labels": {
+              "show": false
+            }
+          },
+          "aggs": [
+            {
+              "id": "1",
+              "enabled": true,
+              "type": "count",
+              "schema": "metric",
+              "params": {}
+            },
+            {
+              "id": "2",
+              "enabled": true,
+              "type": "date_histogram",
+              "schema": "segment",
+              "params": {
+                "field": "@timestamp",
+                "interval": "auto",
+                "customInterval": "2h",
+                "min_doc_count": 1,
+                "extended_bounds": {}
+              }
+            }
+          ]
+        },
+        "uiStateJSON": "{}",
+        "kibanaSavedObjectMeta": {
+          "searchSourceJSON": {
+            "index": "production-webapp-logs-*",
+            "query": {
+              "match_all": {}
+            },
+            "filter": []
+          }
+        }
+      }
+    },
+    {
+      "type": "visualization",
+      "id": "http-error-rate-gauge",
+      "attributes": {
+        "title": "HTTP Error Rate (5xx Status Codes)",
+        "description": "Gauge visualization displaying current HTTP error rate percentage",
+        "visState": {
+          "title": "HTTP Error Rate (5xx Status Codes)",
+          "type": "gauge",
+          "params": {
+            "addTooltip": true,
+            "addLegend": true,
+            "isDonut": true,
+            "gaugeType": "Arc",
+            "gaugeStyle": "Full",
+            "backStyle": "Full",
+            "orientation": "vertical",
+            "useRange": true,
+            "colorSchema": "Green-Yellow-Red",
+            "invertColors": false,
+            "labels": {
+              "show": true,
+              "truncate": 100
+            },
+            "scale": {
+              "show": true,
+              "labels": false,
+              "color": "#666"
+            },
+            "type": "meter",
+            "style": {
+              "bgFill": "#000",
+              "bgColor": false,
+              "labelColor": false,
+              "subText": "Error Rate %",
+              "fontSize": 60
+            },
+            "ranges": [
+              {
+                "from": 0,
+                "to": 1
+              },
+              {
+                "from": 1,
+                "to": 5
+              },
+              {
+                "from": 5,
+                "to": 100
+              }
+            ],
+            "progressDirection": "up"
+          },
+          "aggs": [
+            {
+              "id": "1",
+              "enabled": true,
+              "type": "count",
+              "schema": "metric",
+              "params": {}
+            },
+            {
+              "id": "2",
+              "enabled": true,
+              "type": "filters",
+              "schema": "group",
+              "params": {
+                "filters": [
+                  {
+                    "input": {
+                      "query": "status:[500 TO 599]"
+                    },
+                    "label": "5xx Errors"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "uiStateJSON": "{}",
+        "kibanaSavedObjectMeta": {
+          "searchSourceJSON": {
+            "index": "production-webapp-logs-*",
+            "query": {
+              "match_all": {}
+            },
+            "filter": []
+          }
+        }
+      }
+    },
+    {
+      "type": "visualization",
+      "id": "traffic-geographic-distribution",
+      "attributes": {
+        "title": "Traffic Geographic Distribution",
+        "description": "Interactive coordinate map mapping traffic origin distributions from GeoIP data",
+        "visState": {
+          "title": "Traffic Geographic Distribution",
+          "type": "region_map",
+          "params": {
+            "mapCenter": [
+              0,
+              0
+            ],
+            "mapZoom": 2,
+            "basemap": "light",
+            "outlineWeight": 1,
+            "borderColor": "#CCCCCC",
+            "regionColorValueScale": "linear",
+            "heatClusterSize": 15,
+            "esTerm": "geoip.country_code2",
+            "dimensions": {
+              "metric": {
+                "label": "Count",
+                "format": {
+                  "id": "number"
+                },
+                "params": {}
+              },
+              "geohash": null,
+              "lat": null,
+              "lng": null,
+              "term": null
+            },
+            "addTooltip": true,
+            "addLegend": true,
+            "legendPosition": "bottomright",
+            "isDesaturated": true
+          },
+          "aggs": [
+            {
+              "id": "1",
+              "enabled": true,
+              "type": "count",
+              "schema": "metric",
+              "params": {}
+            },
+            {
+              "id": "2",
+              "enabled": true,
+              "type": "terms",
+              "schema": "segment",
+              "params": {
+                "field": "geoip.country_name",
+                "size": 50,
+                "order": "desc",
+                "orderBy": "1",
+                "customLabel": "Country"
+              }
+            }
+          ]
+        },
+        "uiStateJSON": "{}",
+        "kibanaSavedObjectMeta": {
+          "searchSourceJSON": {
+            "index": "production-webapp-logs-*",
+            "query": {
+              "match_all": {}
+            },
+            "filter": [
+              {
+                "exists": {
+                  "field": "geoip.country_name"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "visualization",
+      "id": "slowest-endpoints-table",
+      "attributes": {
+        "title": "Top 5 Slowest Endpoint Requests",
+        "description": "Data table pinpointing the top 5 slowest endpoint requests",
+        "visState": {
+          "title": "Top 5 Slowest Endpoint Requests",
+          "type": "table",
+          "params": {
+            "perPage": 5,
+            "showPartialRows": false,
+            "showMeticsAtAllLevels": false,
+            "showTotal": false,
+            "totalFunc": "sum",
+            "percentageCol": ""
+          },
+          "aggs": [
+            {
+              "id": "1",
+              "enabled": true,
+              "type": "avg",
+              "schema": "metric",
+              "params": {
+                "field": "bytes",
+                "customLabel": "Avg Response Size (bytes)"
+              }
+            },
+            {
+              "id": "2",
+              "enabled": true,
+              "type": "terms",
+              "schema": "bucket",
+              "params": {
+                "field": "request",
+                "size": 5,
+                "order": "desc",
+                "orderBy": "1",
+                "customLabel": "Endpoint"
+              }
+            },
+            {
+              "id": "3",
+              "enabled": true,
+              "type": "terms",
+              "schema": "bucket",
+              "params": {
+                "field": "method",
+                "size": 1,
+                "order": "desc",
+                "orderBy": "_count",
+                "customLabel": "Method"
+              }
+            }
+          ]
+        },
+        "uiStateJSON": "{\"vis\":{\"params\":{\"perPage\":5}}}",
+        "kibanaSavedObjectMeta": {
+          "searchSourceJSON": {
+            "index": "production-webapp-logs-*",
+            "query": {
+              "match_all": {}
+            },
+            "filter": [],
+            "sort": [
+              {
+                "@timestamp": {
+                  "order": "desc"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

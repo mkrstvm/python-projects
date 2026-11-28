@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="920" viewBox="0 0 1400 920">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#eef3f8"/></linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#475569"/></marker>
+    <style>.title{font:700 22px Arial}.sub{font:700 17px Arial}.text{font:14px Arial}.small{font:12px Arial}.box{fill:white;stroke:#94a3b8;stroke-width:2}.blue{fill:#dbeafe}.teal{fill:#ccfbf1}.amber{fill:#fef3c7}.rose{fill:#ffe4e6}.line{fill:none;stroke:#475569;stroke-width:2.5;marker-end:url(#arrow)}</style>
+  </defs>
+  <rect width="1400" height="920" fill="url(#bg)"/>
+  <text x="700" y="42" text-anchor="middle" class="title" fill="#0f172a">Enterprise AIOps &amp; MLOps Reference Architecture</text>
+  <text x="700" y="68" text-anchor="middle" class="small" fill="#475569">Financial Technology Platform • 50M+ daily transactions • Continuous detection and response</text>
+
+  <!-- Layer 1 -->
+  <rect x="35" y="95" width="1330" height="178" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <rect x="35" y="95" width="180" height="178" rx="14" fill="#2563eb"/><text x="125" y="178" text-anchor="middle" class="sub" fill="white">1. INGESTION &amp;</text><text x="125" y="205" text-anchor="middle" class="sub" fill="white">OBSERVABILITY</text>
+  <rect x="235" y="125" width="210" height="118" rx="8" class="box blue"/><text x="340" y="160" text-anchor="middle" class="sub">Prometheus</text><text x="340" y="188" text-anchor="middle" class="small">Metrics • SLOs • GPU</text><text x="340" y="210" text-anchor="middle" class="small">utilisation • 15s scrape</text>
+  <rect x="465" y="125" width="210" height="118" rx="8" class="box blue"/><text x="570" y="160" text-anchor="middle" class="sub">Fluentd</text><text x="570" y="188" text-anchor="middle" class="small">Logs • 50 services</text><text x="570" y="210" text-anchor="middle" class="small">JSON parsing • PII redaction</text>
+  <rect x="695" y="125" width="210" height="118" rx="8" class="box blue"/><text x="800" y="160" text-anchor="middle" class="sub">OpenTelemetry</text><text x="800" y="188" text-anchor="middle" class="small">Distributed traces</text><text x="800" y="210" text-anchor="middle" class="small">Service &amp; latency context</text>
+  <rect x="925" y="125" width="210" height="118" rx="8" class="box blue"/><text x="1030" y="160" text-anchor="middle" class="sub">Feature Store</text><text x="1030" y="188" text-anchor="middle" class="small">Online + offline features</text><text x="1030" y="210" text-anchor="middle" class="small">Point-in-time training data</text>
+  <rect x="1155" y="125" width="190" height="118" rx="8" class="box blue"/><text x="1250" y="160" text-anchor="middle" class="sub">Kafka / Data Lake</text><text x="1250" y="188" text-anchor="middle" class="small">Events • predictions</text><text x="1250" y="210" text-anchor="middle" class="small">Feedback &amp; audit trail</text>
+
+  <!-- Layer 2 -->
+  <rect x="35" y="305" width="1330" height="178" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+  <rect x="35" y="305" width="180" height="178" rx="14" fill="#0d9488"/><text x="125" y="388" text-anchor="middle" class="sub" fill="white">2. INTELLIGENCE</text><text x="125" y="415" text-anchor="middle" class="sub" fill="white">&amp; MLOps</text>
+  <rect x="235" y="335" width="245" height="118" rx="8" class="box" fill="#ccfbf1"/><text x="357" y="370" text-anchor="middle" class="sub">Drift Detection Engine</text><text x="357" y="398" text-anchor="middle" class="small">Evidently AI / Great Expectations</text><text x="357" y="420" text-anchor="middle" class="small">PSI • KS • Recall • Precision</text>
+  <rect x="500" y="335" width="245" height="118" rx="8" class="box" fill="#ccfbf1"/><text x="622" y="370" text-anchor="middle" class="sub">CT Pipeline</text><text x="622" y="398" text-anchor="middle" class="small">Data validation • train • tune</text><text x="622" y="420" text-anchor="middle" class="small">Fairness • performance tests</text>
+  <rect x="765" y="335" width="245" height="118" rx="8" class="box" fill="#ccfbf1"/><text x="887" y="370" text-anchor="middle" class="sub">MLflow Registry</text><text x="887" y="398" text-anchor="middle" class="small">Version • lineage • signatures</text><text x="887" y="420" text-anchor="middle" class="small">Staging → Production gate</text>
+  <rect x="1030" y="335" width="315" height="118" rx="8" class="box" fill="#ccfbf1"/><text x="1187" y="370" text-anchor="middle" class="sub">Experiment &amp; Artifact Store</text><text x="1187" y="398" text-anchor="middle" class="small">Metrics • models • datasets • manifests</text><text x="1187" y="420" text-anchor="middle" class="small">Immutable evidence for audit</text>
+
+  <!-- Layer 3 -->
+  <rect x="35" y="515" width="1330" height="178" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <rect x="35" y="515" width="180" height="178" rx="14" fill="#d97706"/><text x="125" y="598" text-anchor="middle" class="sub" fill="white">3. SERVING &amp;</text><text x="125" y="625" text-anchor="middle" class="sub" fill="white">ORCHESTRATION</text>
+  <rect x="235" y="545" width="245" height="118" rx="8" class="box amber"/><text x="357" y="580" text-anchor="middle" class="sub">Kubernetes / KServe</text><text x="357" y="608" text-anchor="middle" class="small">Inference services • autoscaling</text><text x="357" y="630" text-anchor="middle" class="small">Stable / Canary workloads</text>
+  <rect x="500" y="545" width="245" height="118" rx="8" class="box amber"/><text x="622" y="580" text-anchor="middle" class="sub">Automated Canary</text><text x="622" y="608" text-anchor="middle" class="small">Kayenta • gradual 1–25–50–100%</text><text x="622" y="630" text-anchor="middle" class="small">Auto rollback on breach</text>
+  <rect x="765" y="545" width="245" height="118" rx="8" class="box amber"/><text x="887" y="580" text-anchor="middle" class="sub">GPU / TPU Node Pools</text><text x="887" y="608" text-anchor="middle" class="small">Triton • HPA/KEDA • spot tiers</text><text x="887" y="630" text-anchor="middle" class="small">Cluster autoscaler • quotas</text>
+  <rect x="1030" y="545" width="315" height="118" rx="8" class="box amber"/><text x="1187" y="580" text-anchor="middle" class="sub">Model &amp; Policy Gateway</text><text x="1187" y="608" text-anchor="middle" class="small">Schema checks • signatures • rate limits</text><text x="1187" y="630" text-anchor="middle" class="small">Cryptographic audit and RBAC</text>
+
+  <!-- Layer 4 -->
+  <rect x="35" y="725" width="1330" height="178" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+  <rect x="35" y="725" width="180" height="178" rx="14" fill="#e11d48"/><text x="125" y="808" text-anchor="middle" class="sub" fill="white">4. AUTOMATION</text><text x="125" y="835" text-anchor="middle" class="sub" fill="white">&amp; ACTION</text>
+  <rect x="235" y="755" width="245" height="118" rx="8" class="box rose"/><text x="357" y="790" text-anchor="middle" class="sub">Event Correlation</text><text x="357" y="818" text-anchor="middle" class="small">Topology • traces • temporal rules</text><text x="357" y="840" text-anchor="middle" class="small">Deduplicate → root-cause ticket</text>
+  <rect x="500" y="755" width="245" height="118" rx="8" class="box rose"/><text x="622" y="790" text-anchor="middle" class="sub">Policy-as-Code</text><text x="622" y="818" text-anchor="middle" class="small">OPA • approval • rollback limits</text><text x="622" y="840" text-anchor="middle" class="small">Promotion and access guardrails</text>
+  <rect x="765" y="755" width="245" height="118" rx="8" class="box rose"/><text x="887" y="790" text-anchor="middle" class="sub">Retraining Trigger</text><text x="887" y="818" text-anchor="middle" class="small">Queue CT run • holdout validation</text><text x="887" y="840" text-anchor="middle" class="small">Baseline comparison</text>
+  <rect x="1030" y="755" width="315" height="118" rx="8" class="box rose"/><text x="1187" y="790" text-anchor="middle" class="sub">ITSM / Runbooks / FinOps</text><text x="1187" y="818" text-anchor="middle" class="small">ServiceNow • PagerDuty • Slack</text><text x="1187" y="840" text-anchor="middle" class="small">Rightsizing • budgets • audit</text>
+
+  <!-- Vertical and feedback arrows -->
+  <path d="M1040 273 L1040 305" class="line"/><path d="M1040 483 L1040 515" class="line"/><path d="M1040 693 L1040 725" class="line"/>
+  <path d="M1187 755 C1280 755 1310 690 1230 693" class="line"/><path d="M887 755 C887 710 887 700 887 693" class="line"/><path d="M357 755 C350 725 235 715 235 663" class="line"/>
+  <text x="1288" y="722" class="small" fill="#475569">actions &amp; tickets</text>
+  <text x="925" y="716" class="small" fill="#475569">feedback/trigger</text>
+  <text x="215" y="704" class="small" fill="#475569">telemetry</text>
+</svg>

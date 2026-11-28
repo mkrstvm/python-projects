@@ -1,0 +1,122 @@
+{
+  "index_patterns": ["production-webapp-logs-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1,
+      "index.lifecycle.name": "log-lifecycle-policy",
+      "index.lifecycle.rollover_alias": "production-webapp-logs",
+      "index.default_pipeline": "nginx-log-pipeline"
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": {
+          "type": "date"
+        },
+        "message": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "ignore_above": 256
+            }
+          }
+        },
+        "environment": {
+          "type": "keyword"
+        },
+        "clientip": {
+          "type": "ip"
+        },
+        "ident": {
+          "type": "keyword"
+        },
+        "auth": {
+          "type": "keyword"
+        },
+        "timestamp": {
+          "type": "keyword"
+        },
+        "method": {
+          "type": "keyword"
+        },
+        "request": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "ignore_above": 256
+            }
+          }
+        },
+        "http_version": {
+          "type": "float"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "referrer": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "ignore_above": 256
+            }
+          }
+        },
+        "useragent": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "ignore_above": 256
+            }
+          }
+        },
+        "geoip": {
+          "type": "object",
+          "properties": {
+            "ip": {
+              "type": "ip"
+            },
+            "country_code2": {
+              "type": "keyword"
+            },
+            "country_name": {
+              "type": "keyword"
+            },
+            "city_name": {
+              "type": "keyword"
+            },
+            "continent_code": {
+              "type": "keyword"
+            },
+            "region_name": {
+              "type": "keyword"
+            },
+            "timezone": {
+              "type": "keyword"
+            },
+            "latitude": {
+              "type": "geo_point"
+            },
+            "longitude": {
+              "type": "geo_point"
+            },
+            "location": {
+              "type": "geo_point"
+            }
+          }
+        }
+      }
+    }
+  },
+  "composed_of": [],
+  "priority": 100,
+  "_meta": {
+    "description": "Template for production Nginx access logs with ILM policy association"
+  }
+}

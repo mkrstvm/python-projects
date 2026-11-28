@@ -1,0 +1,36 @@
+flowchart TB
+    U[Global Users] --> G[Global Traffic Layer: DNS GSLB + CDN + WAF]
+
+    subgraph T1[TASK 1: Core Route Optimisation Algorithm]
+      T1A[Python workload with custom OS kernel and GPU tuning]
+      T1B[Primary: Private Cloud IaaS GPU]
+      T1C[Burst: Public Cloud IaaS GPU]
+      T1A --> T1B
+      T1B <--> T1C
+    end
+
+    subgraph T2[TASK 2: Customer Tracking Portal]
+      T2A[Needs instant worldwide scaling]
+      T2B[Multi-Cloud Public PaaS: Cloud A + Cloud B multi-region]
+      T2C[Managed AI analytics for delivery-time prediction]
+      T2D[Automatic failover if one cloud region is down]
+      T2A --> T2B
+      T2B --> T2C
+      T2B --> T2D
+    end
+
+    subgraph T3[TASK 3: Payroll and Accounting]
+      T3A[Highly sensitive financial records]
+      T3B[Hybrid deployment with in-country data residency]
+      T3C[Private compliant app tier plus residency locked database]
+      T3D[Customer controlled encryption keys and IAM policy]
+      T3A --> T3B
+      T3B --> T3C
+      T3C --> T3D
+    end
+
+    G --> T2B
+    T1B --> X[Shared Data and Integration Layer]
+    T1C --> X
+    T2B --> X
+    T3C --> X

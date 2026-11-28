@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignment 15.2 - Exploring and Using CDNs</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #16202a;
+      --muted: #52606d;
+      --accent: #006d77;
+      --accent-soft: #dff3f4;
+      --border: #d8e2eb;
+      --shadow: 0 12px 28px rgba(18, 39, 61, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 0%, #e5fbff 0%, transparent 40%),
+        radial-gradient(circle at 95% 15%, #fff1dc 0%, transparent 35%),
+        var(--bg);
+      line-height: 1.6;
+    }
+
+    .wrap {
+      width: min(980px, 92vw);
+      margin: 2rem auto 3rem;
+    }
+
+    .hero {
+      background: linear-gradient(145deg, #ffffff, #eef8fb);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.6rem 1.8rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.35rem, 2.4vw, 2rem);
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0.2rem 0;
+    }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem 1.3rem;
+      box-shadow: var(--shadow);
+      margin: 1rem 0;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin: 0 0 0.8rem;
+      color: var(--accent);
+    }
+
+    h3 {
+      font-size: 1.02rem;
+      margin: 1rem 0 0.45rem;
+    }
+
+    p {
+      margin: 0.2rem 0 0.7rem;
+    }
+
+    .figure {
+      margin: 0.6rem 0 1rem;
+      background: #f9fcff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.7rem;
+    }
+
+    .figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid #d4dee8;
+      background: #fff;
+    }
+
+    .figure figcaption {
+      margin-top: 0.55rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.83rem;
+      color: #0d5961;
+      background: var(--accent-soft);
+      border: 1px solid #bee4e7;
+      border-radius: 999px;
+      padding: 0.18rem 0.6rem;
+      margin-bottom: 0.45rem;
+    }
+
+    ul {
+      margin: 0.35rem 0 0.1rem 1.2rem;
+      padding: 0;
+    }
+
+    li {
+      margin: 0.35rem 0;
+    }
+
+    @media (max-width: 640px) {
+      .wrap {
+        width: 94vw;
+        margin-top: 1rem;
+      }
+
+      .hero,
+      .section {
+        padding: 1rem;
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <span class="badge">Required Assignment 15.2</span>
+      <h1>Exploring and Using CDNs</h1>
+      <p class="meta">Student: Muralee Krishnan</p>
+      <p class="meta">Date: 2026-07-25</p>
+      <p class="meta">Course Module: Module 15</p>
+    </header>
+
+    <section class="section">
+      <h2>1) CNN CDN Evidence</h2>
+
+      <h3>Screenshot: CNN Image URL Demonstrating CDN Usage</h3>
+      <figure class="figure">
+        <img src="../my-cdn-test/CNN%20image%20url.png" alt="CNN image URL demonstrating CDN usage">
+        <figcaption>CNN media URL screenshot captured during CDN exploration.</figcaption>
+      </figure>
+
+      <h3>Brief Explanation</h3>
+      <p>The screenshot shows CNN serving an image from a media subdomain URL path (media.cnn.com/api/v1/images/...). This is a common CDN pattern where static assets such as images are delivered from a specialized delivery endpoint rather than the main application host. It allows CNN to distribute media from edge locations closer to users, reducing latency and improving load time during traffic spikes.</p>
+    </section>
+
+    <section class="section">
+      <h2>2) Static Site Deployment with Surge</h2>
+
+      <h3>Screenshot: Successful Surge Deployment Output</h3>
+      <figure class="figure">
+        <img src="../my-cdn-test/surge%20website%20deployment%20process.png" alt="Successful Surge deployment output">
+        <figcaption>Terminal output showing successful publication to Surge and CDN rollout.</figcaption>
+      </figure>
+
+      <h3>Deployment Observation</h3>
+      <p>The terminal output confirms a successful publish to lethal-lake.surge.sh and shows CDN propagation at 100%. It also lists multiple global edge points (for example: San Francisco, London, Toronto, New York, Amsterdam, Frankfurt, Singapore, Bangalore, Sydney, and Tokyo), which demonstrates global CDN distribution.</p>
+
+      <h3>Screenshot: Deployed Website</h3>
+      <figure class="figure">
+        <img src="../my-cdn-test/surge%20website%20deployment.png" alt="Deployed website on Surge">
+        <figcaption>Live website view at lethal-lake.surge.sh displaying Hello from the CDN!.</figcaption>
+      </figure>
+
+      <h3>Website Verification Observation</h3>
+      <p>The browser screenshot confirms that the site is publicly accessible at lethal-lake.surge.sh and renders the expected page content: Hello from the CDN!. This verifies that deployment and public content delivery through Surge CDN are functioning correctly.</p>
+    </section>
+
+    <section class="section">
+      <h2>3) CDN Concepts Explained</h2>
+
+      <h3>CDN Offloading</h3>
+      <p>CDN offloading means static files (HTML, CSS, JavaScript, images, and media) are served by edge infrastructure instead of only by the origin server. This reduces origin workload, lowers hosting pressure, and improves reliability under high traffic.</p>
+
+      <h3>Global Distribution</h3>
+      <p>Global distribution means copies of content are available in many regions worldwide. Users are served from a geographically closer edge node, which reduces round-trip time and improves page responsiveness.</p>
+
+      <h3>Caching</h3>
+      <p>Caching stores frequently requested files at edge locations so repeated requests do not need to travel back to origin each time. This decreases latency for users, reduces bandwidth consumed at origin, and helps maintain stable performance during peak demand.</p>
+    </section>
+
+    <section class="section">
+      <h2>4) Final Reflection (150-200 words)</h2>
+      <p>CDNs are a practical example of distributed systems working at internet scale. In this exercise, CNN media delivery and the Surge deployment both showed how static content can be pushed to globally distributed edge locations instead of being served only from a single origin. This architecture improves performance because users fetch files from nearby nodes, reducing network distance and latency. It also improves scalability, since edge servers absorb a large percentage of requests and prevent the origin from becoming a bottleneck during traffic bursts.</p>
+      <p>From a reliability perspective, CDNs increase fault tolerance by providing multiple delivery paths across regions. If one edge location is degraded, traffic can be routed through other healthy points of presence. Caching further strengthens this model by keeping frequently requested assets at the edge, resulting in faster repeat access and lower origin dependency. For user experience, these technical advantages translate directly into quicker page loads, smoother media rendering, and more consistent behavior under load. Overall, CDNs are not just performance add-ons; they are core infrastructure components for building resilient, high-scale, user-friendly web systems.</p>
+    </section>
+
+    <section class="section">
+      <h2>5) Screenshot Checklist Included</h2>
+      <ul>
+        <li>CNN image URL screenshot showing CDN/media path</li>
+        <li>Successful Surge deployment terminal output screenshot</li>
+        <li>Live deployed site screenshot</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

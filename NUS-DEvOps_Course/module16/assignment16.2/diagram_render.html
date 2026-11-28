@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Architecture Diagram</title>
+  <style>
+    body { margin: 0; background: #ffffff; font-family: Arial, sans-serif; }
+    .wrap { width: 2200px; min-height: 1600px; padding: 24px; box-sizing: border-box; }
+    .title { font-size: 32px; font-weight: 700; margin: 0 0 12px 0; }
+    .mermaid { background: #fff; }
+  </style>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'base', securityLevel: 'loose' });
+  </script>
+</head>
+<body>
+  <div class="wrap" id="capture">
+    <div class="title">GlobalLogistics Architecture (Tasks 1, 2, 3)</div>
+    <pre class="mermaid">
+flowchart TB
+    U[Global Users] --> G[Global Traffic Layer<br/>DNS/GSLB + CDN + WAF]
+
+    subgraph T1[TASK 1: Core Route-Optimisation Algorithm]
+      T1A[Python workload with custom OS kernel + GPU tuning]
+      T1B[Primary: Private Cloud IaaS GPU]
+      T1C[Burst: Public Cloud IaaS GPU]
+      T1A --> T1B
+      T1B <--> T1C
+    end
+
+    subgraph T2[TASK 2: Customer Tracking Portal]
+      T2A[Needs instant worldwide scaling]
+      T2B[Multi-Cloud Public PaaS<br/>Cloud A + Cloud B, multi-region]
+      T2C[Managed AI analytics for delivery-time prediction]
+      T2D[Automatic failover if one cloud/region is down]
+      T2A --> T2B
+      T2B --> T2C
+      T2B --> T2D
+    end
+
+    subgraph T3[TASK 3: Payroll and Accounting]
+      T3A[Highly sensitive financial records]
+      T3B[Hybrid deployment with in-country data residency]
+      T3C[Private/compliant app tier + residency-locked database]
+      T3D[Customer-controlled encryption keys and IAM policy]
+      T3A --> T3B
+      T3B --> T3C
+      T3C --> T3D
+    end
+
+    G --> T2B
+    T1B --> X[(Shared Data/Integration Layer)]
+    T1C --> X
+    T2B --> X
+    T3C --> X
+    </pre>
+  </div>
+</body>
+</html>
