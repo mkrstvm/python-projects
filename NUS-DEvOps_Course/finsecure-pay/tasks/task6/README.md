@@ -3,5 +3,8 @@
 Implementation:
 - `monitoring/`
 
-Evidence:
-- Add Grafana dashboard screenshots, Prometheus metrics, alert firing state, Jenkins email/webhook notification, and log output to `evidence/`.
+## Evidence
+
+- [Metrics runtime screenshot](evidence/metrics-results.png)
+- [Health, validation and metrics log](evidence/metrics-runtime.txt)
+- [Complete evidence inventory](../evidence-inventory.md)

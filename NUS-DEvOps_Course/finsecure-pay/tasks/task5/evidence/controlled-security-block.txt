@@ -1,0 +1,2 @@
+SECURITY GATE BLOCKED: controlled critical finding 1
+Exit code: 1

@@ -1,0 +1,10 @@
+a79d550e9 (HEAD -> main, origin/main, origin/HEAD) project files
+6a6204006 nus project
+cc6c377aa Add Task 4 Jenkins CI/CD pipeline
+cd10e49e4 finesecure pay project
+f0751634b Rename project folder to finsecure-pay
+12cdf2e88 Add FinSecure Pay Python Task 1 under NUS-DEvOps_Course/module 29
+7fbf5f386 Restore NUS DevOps course modules and assignments
+4822051a2 Add NUS DevOps course source safeguards
+77e7d9ce2 commit eremianing changes
+a571fe6e8 Add NUS DevOps Module 28 assignment

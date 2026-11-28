@@ -1,0 +1,12 @@
+AWS EKS environment status
+
+Date: 2026-11-28
+AWS account: 654455900199
+Configured region: ap-southeast-1
+Configured identity: mkrs
+Command: aws eks list-clusters --output table
+Result: AccessDeniedException
+Reason: eks:ListClusters is not authorized for the current IAM identity.
+Status: LIVE EKS DEPLOYMENT NOT COMPLETED
+
+Kubernetes manifests are rendered and implemented under tasks/task3/manifests.

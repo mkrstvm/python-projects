@@ -1,0 +1,7 @@
+Task 6 notification evidence status
+
+Email: Jenkins Email Extension is configured in the Jenkinsfile for success and failure.
+Recipient: Jenkins environment variable CAPSTONE_NOTIFY_EMAIL.
+Alert notification: Alertmanager webhook configuration is stored in monitoring/alertmanager.yaml.
+Triggered alert: FinSecureHighValidationFailureRate.
+Live notification: pending until Jenkins, SMTP, and Alertmanager services are deployed.

@@ -1,0 +1,5 @@
+{'status': 'UP', 'service': 'FinSecure Pay'}
+{'valid': False, 'transactionId': 'METRIC-001', 'errors': ['Source and destination accounts must differ']}
+GET /metrics: 200
+finsecure_requests_total present: True
+finsecure_validation_total present: True

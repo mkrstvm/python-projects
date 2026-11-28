@@ -5,4 +5,6 @@ Implementation:
 - `container/.dockerignore`
 
 Evidence:
-- Add image build output, `docker images`, running container, `/health` curl output, and Docker Hub registry screenshots to `evidence/`.
+- [Container status screenshot](evidence/container-status.png)
+- [Docker engine status log](evidence/docker-info.txt)
+- [Complete evidence inventory](../evidence-inventory.md)

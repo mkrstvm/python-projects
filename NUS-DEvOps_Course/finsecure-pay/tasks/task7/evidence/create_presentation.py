@@ -71,6 +71,10 @@ def add_link(slide, label, url, x, y):
     p.font.size = Pt(11); p.font.color.rgb = BLUE
 
 
+def add_picture(slide, image_path, x, y, w, h):
+    slide.shapes.add_picture(str(image_path), Inches(x), Inches(y), width=Inches(w), height=Inches(h))
+
+
 # Slide 1
 slide = prs.slides.add_slide(prs.slide_layouts[6])
 bg = slide.background.fill; bg.solid(); bg.fore_color.rgb = NAVY
@@ -93,7 +97,9 @@ add_footer(slide, 2)
 
 # Slide 3
 slide = prs.slides.add_slide(prs.slide_layouts[6]); add_title(slide, "2. Application and Git implementation")
-add_bullets(slide, ["FastAPI endpoints: /health and /validate", "Rules: required IDs/accounts, positive amount, supported currency, and differing accounts", "pytest unit tests cover health, valid/invalid amounts, accounts and currency", "Prometheus /metrics endpoint exports requests, latency and validation outcomes", "Source maintained in GitHub; useful commits are separated by task and feature"], y=1.45, h=3.8)
+add_bullets(slide, ["FastAPI endpoints: /health and /validate", "Rules: required IDs/accounts, positive amount, supported currency, and differing accounts", "pytest unit tests cover health, valid/invalid amounts, accounts and currency", "Prometheus /metrics endpoint exports requests, latency and validation outcomes", "Source maintained in GitHub; useful commits are separated by task and feature"], x=0.8, y=1.45, w=6.4, h=3.8)
+add_picture(slide, Path(__file__).parents[2] / "task1/evidence/unit-tests.png", 7.45, 1.55, 5.0, 2.81)
+add_picture(slide, Path(__file__).parents[2] / "task1/evidence/git-history.png", 7.45, 4.55, 5.0, 2.81)
 add_link(slide, "GitHub repository", "https://github.com/mkrstvm/python-projects", 0.82, 5.55)
 add_link(slide, "Application folder", "NUS-DEvOps_Course/finsecure-pay", 0.82, 6.02)
 add_footer(slide, 3)
@@ -102,7 +108,9 @@ add_footer(slide, 3)
 slide = prs.slides.add_slide(prs.slide_layouts[6]); add_title(slide, "3. Docker and Kubernetes deployment")
 add_card(slide, 0.8, 1.55, 5.7, 2.1, "Docker", "Python 3.14 slim image, non-root runtime, port 8080, Docker health check, version and latest tags.", TEAL)
 add_card(slide, 6.75, 1.55, 5.75, 2.1, "Kubernetes", "Amazon EKS target, LoadBalancer, ConfigMap, resource limits, rolling updates and liveness/readiness probes.", BLUE)
-add_bullets(slide, ["Deployment replicas: 2", "Automatic recovery: Kubernetes recreates deleted pods", "Evidence locations: tasks/task2/evidence and tasks/task3/evidence", "Registry: https://hub.docker.com/repositories/muralee84"], y=4.05, h=2.3, size=17)
+add_bullets(slide, ["Deployment replicas: 2", "Automatic recovery: Kubernetes recreates deleted pods", "Evidence locations: tasks/task2/evidence and tasks/task3/evidence", "Registry: https://hub.docker.com/repositories/muralee84"], y=3.95, h=2.3, w=6.0, size=16)
+add_picture(slide, Path(__file__).parents[2] / "task2/evidence/container-status.png", 6.75, 3.95, 3.0, 1.69)
+add_picture(slide, Path(__file__).parents[2] / "task3/evidence/kubernetes-status.png", 9.95, 3.95, 3.0, 1.69)
 add_footer(slide, 4)
 
 # Slide 5
@@ -118,7 +126,8 @@ for i, step in enumerate(steps):
     if i < len(steps)-1:
         ar = slide.shapes.add_shape(MSO_SHAPE.CHEVRON, Inches(x+1.28), Inches(2.23), Inches(0.25), Inches(0.38))
         ar.fill.solid(); ar.fill.fore_color.rgb = GRAY; ar.line.fill.background()
-add_bullets(slide, ["GitHub webhook or SCM polling triggers the Jenkinsfile", "A failed test stops before image build, push or deployment", "Docker and kubeconfig credentials are Jenkins-managed", "Parameterized rollback calls kubectl rollout undo", "Evidence: tasks/task4/evidence"], y=3.35, h=3.0, size=17)
+add_bullets(slide, ["GitHub webhook or SCM polling triggers the Jenkinsfile", "A failed test stops before image build, push or deployment", "Docker and kubeconfig credentials are Jenkins-managed", "Parameterized rollback calls kubectl rollout undo", "Evidence: tasks/task4/evidence"], y=3.35, h=3.0, w=6.2, size=16)
+add_picture(slide, Path(__file__).parents[2] / "task4/evidence/controlled-failed-test.png", 7.25, 3.35, 5.2, 2.93)
 add_footer(slide, 5)
 
 # Slide 6
@@ -126,13 +135,14 @@ slide = prs.slides.add_slide(prs.slide_layouts[6]); add_title(slide, "5. DevSecO
 add_card(slide, 0.8, 1.55, 3.75, 2.25, "Static and quality", "Ruff checks source and formatting. Bandit performs Python security analysis.", TEAL)
 add_card(slide, 4.75, 1.55, 3.75, 2.25, "Dependency", "pip-audit identifies vulnerable packages. Remediation upgraded pytest and FastAPI; audit returns zero findings.", BLUE)
 add_card(slide, 8.7, 1.55, 3.75, 2.25, "Container gate", "Trivy blocks HIGH or CRITICAL findings before Docker push or Kubernetes deployment.", RED)
-add_bullets(slide, ["Controlled critical finding: blocked pipeline exit code 1", "Secrets: Jenkins credentials and kubeconfig—not source control", "Evidence: tasks/task5/evidence and security-reports/"], y=4.25, h=2.1, size=17)
+add_bullets(slide, ["Controlled critical finding: blocked pipeline exit code 1", "Secrets: Jenkins credentials and kubeconfig—not source control", "Evidence: tasks/task5/evidence and security-reports/"], y=4.25, h=1.9, w=6.4, size=16)
+add_picture(slide, Path(__file__).parents[2] / "task5/evidence/security-results.png", 7.35, 4.25, 5.2, 2.93)
 add_footer(slide, 6)
 
 # Slide 7
 slide = prs.slides.add_slide(prs.slide_layouts[6]); add_title(slide, "6. Monitoring, alerting and logging")
-add_bullets(slide, ["Application metrics: HTTP requests, p95 latency, and validation success/failure", "Grafana dashboard: live request and validation panels", "Prometheus alert: no healthy targets or >50% validation failures", "Controlled alert: 120 invalid validations", "Jenkins Email Extension and Alertmanager webhook notifications", "Troubleshooting: kubectl logs, logs --previous, describe and events"], y=1.45, h=4.3, size=18)
-add_link(slide, "Monitoring artifacts", "tasks/task6/monitoring", 0.82, 5.95)
+add_bullets(slide, ["Application metrics: HTTP requests, p95 latency, and validation success/failure", "Grafana dashboard: live request and validation panels", "Prometheus alert: no healthy targets or >50% validation failures", "Controlled alert: 120 invalid validations", "Jenkins Email Extension and Alertmanager webhook notifications", "Troubleshooting: kubectl logs, logs --previous, describe and events"], x=0.8, y=1.45, w=6.4, h=4.3, size=17)
+add_picture(slide, Path(__file__).parents[2] / "task6/evidence/metrics-results.png", 7.45, 1.55, 5.0, 2.81)
 add_footer(slide, 7)
 
 # Slide 8
@@ -157,6 +167,7 @@ slide = prs.slides.add_slide(prs.slide_layouts[6]); add_title(slide, "Evidence, 
 add_bullets(slide, ["GitHub: https://github.com/mkrstvm/python-projects", "Docker Hub: https://hub.docker.com/repositories/muralee84", "Evidence index: tasks/README.md", "Design document: tasks/task7/evidence/design-document.md", "Architecture: tasks/task7/evidence/architecture.mmd", "Demo script: tasks/task7/evidence/demo-script.md"], y=1.45, h=3.3, size=16)
 add_card(slide, 0.8, 4.75, 5.7, 1.55, "Lessons", "Immutable tags, separate secrets, probes, gates and logs improve delivery reliability.", TEAL)
 add_card(slide, 6.75, 4.75, 5.75, 1.55, "Future improvements", "GitOps/Helm, TLS, managed secrets, autoscaling, ELK, SBOM/signing and human-governed AI triage.", BLUE)
+add_picture(slide, Path(__file__).parents[2] / "task7/evidence/submission-status.png", 7.0, 1.45, 5.5, 3.1)
 add_footer(slide, 10)
 
 # Ensure evidence directory and save

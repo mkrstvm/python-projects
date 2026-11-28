@@ -7,7 +7,10 @@ Implementation:
 - `security/security_gate_demo.sh`
 
 Evidence:
-- Ruff and Bandit outputs
-- `evidence/pip-audit.json`
-- Blocked-gate output
-- Remediation report
+
+- [Security validation screenshot](evidence/security-results.png)
+- [Ruff output](evidence/ruff.txt)
+- [Dependency audit](evidence/pip-audit.json)
+- [Controlled security block log](evidence/controlled-security-block.txt)
+- [Bandit report](evidence/security-reports/bandit.json)
+- [Complete evidence inventory](../evidence-inventory.md)

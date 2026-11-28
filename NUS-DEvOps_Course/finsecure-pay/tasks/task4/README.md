@@ -6,5 +6,8 @@ Implementation:
 - `pipeline/rollback.sh`
 - `pipeline/demo_failed_test.sh`
 
-Evidence:
-- Add successful Jenkins console, failed-test Jenkins console, rollout history, and rollback output to `evidence/`.
+## Evidence
+
+- [Controlled failed-test screenshot](evidence/controlled-failed-test.png)
+- [Controlled failed-test log](evidence/controlled-failed-test.txt)
+- [Complete evidence inventory](../evidence-inventory.md)

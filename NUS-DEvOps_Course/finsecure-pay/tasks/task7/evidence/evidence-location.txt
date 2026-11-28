@@ -1,0 +1,9 @@
+Task 7 evidence location
+
+Final presentation: FinSecure-Pay-Capstone-Tasks-1-7.pptx
+Design document: design-document.md
+Architecture diagram: architecture.mmd
+Demo script: demo-script.md
+Presentation outline: presentation-outline.md
+Lessons learned: lessons-learned.md
+Complete task inventory: ../../evidence-inventory.md
