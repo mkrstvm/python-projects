@@ -1,0 +1,145 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+    }
+
+    environment {
+        IMAGE_NAME = 'muralee84/finsecure-pay'
+        IMAGE_TAG = "${env.BUILD_NUMBER}"
+        KUBE_NAMESPACE = 'finsecure-pay'
+        DEPLOYMENT_NAME = 'finsecure-pay'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                sh 'git rev-parse --short HEAD'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh '''
+                    python3 -m venv .venv
+                    .venv/bin/python -m pip install --upgrade pip
+                    .venv/bin/python -m pip install -r requirements.txt
+                '''
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh '.venv/bin/python -m pytest --junitxml=test-results.xml'
+            }
+            post {
+                always {
+                    junit 'test-results.xml'
+                }
+                failure {
+                    echo 'Test failure detected; later stages, image push, and deployment are blocked.'
+                }
+            }
+        }
+
+        stage('Package') {
+            steps {
+                sh '''
+                    mkdir -p dist
+                    tar --exclude=.git --exclude=.venv --exclude=.pytest_cache \
+                        -czf dist/finsecure-pay-${BUILD_NUMBER}.tar.gz app.py requirements.txt Dockerfile k8s
+                '''
+                archiveArtifacts artifacts: 'dist/*.tar.gz', fingerprint: true
+            }
+        }
+
+        stage('Security Checks') {
+            steps {
+                sh 'python3 -m compileall -q app.py'
+                echo 'Security scan gate added in Task 5; no release-blocking finding is enabled yet.'
+            }
+        }
+
+        stage('Container Build') {
+            steps {
+                sh 'docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" -t "${IMAGE_NAME}:latest" .'
+            }
+        }
+
+        stage('Push') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASSWORD'
+                )]) {
+                    sh '''
+                        echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker push "${IMAGE_NAME}:${IMAGE_TAG}"
+                        docker push "${IMAGE_NAME}:latest"
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                withCredentials([file(
+                    credentialsId: 'eks-kubeconfig',
+                    variable: 'KUBECONFIG_FILE'
+                )]) {
+                    sh '''
+                        export KUBECONFIG="$KUBECONFIG_FILE"
+                        kubectl set image deployment/${DEPLOYMENT_NAME} \
+                            finsecure-pay="${IMAGE_NAME}:${IMAGE_TAG}" \
+                            -n ${KUBE_NAMESPACE}
+                        kubectl rollout status deployment/${DEPLOYMENT_NAME} \
+                            -n ${KUBE_NAMESPACE} --timeout=5m
+                        kubectl get deployment ${DEPLOYMENT_NAME} -n ${KUBE_NAMESPACE}
+                        kubectl get pods -n ${KUBE_NAMESPACE} -l app=${DEPLOYMENT_NAME} -o wide
+                    '''
+                }
+            }
+        }
+
+        stage('Rollback') {
+            when { expression { params.ENABLE_ROLLBACK == true } }
+            steps {
+                withCredentials([file(
+                    credentialsId: 'eks-kubeconfig',
+                    variable: 'KUBECONFIG_FILE'
+                )]) {
+                    sh '''
+                        export KUBECONFIG="$KUBECONFIG_FILE"
+                        kubectl rollout undo deployment/${DEPLOYMENT_NAME} \
+                            -n ${KUBE_NAMESPACE}
+                        kubectl rollout status deployment/${DEPLOYMENT_NAME} \
+                            -n ${KUBE_NAMESPACE} --timeout=5m
+                        kubectl get pods -n ${KUBE_NAMESPACE} -l app=${DEPLOYMENT_NAME} -o wide
+                    '''
+                }
+            }
+        }
+    }
+
+    parameters {
+        booleanParam(name: 'ENABLE_ROLLBACK', defaultValue: false, description: 'Roll back the Deployment to the previous successful ReplicaSet')
+    }
+
+    post {
+        success {
+            echo "Successfully rolled out ${IMAGE_NAME}:${IMAGE_TAG}"
+        }
+        failure {
+            echo 'Pipeline failed; deployment was not attempted if an earlier stage failed.'
+        }
+        always {
+            sh 'docker logout || true'
+            cleanWs()
+        }
+    }
+}

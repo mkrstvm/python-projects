@@ -145,3 +145,75 @@ kubectl kustomize k8s
 ```
 
 The AWS deployment requires an IAM principal with EKS and EC2 permissions and an existing or newly created EKS cluster. The current environment does not have permission to list or create EKS clusters, so cloud deployment and live pod evidence must be captured with an authorized AWS account.
+
+## Task 4 — CI/CD Pipeline Automation
+
+The pipeline is defined in `Jenkinsfile`. Its stages are:
+
+1. Checkout
+2. Build
+3. Test
+4. Package
+5. Security Checks
+6. Container Build
+7. Push
+8. Deploy
+9. Optional parameterized Rollback
+
+### Jenkins configuration
+
+Create a Jenkins Pipeline job connected to the GitHub repository and set the job to use `Jenkinsfile` from SCM.
+
+Configure credentials under Jenkins **Manage Jenkins → Credentials**:
+
+- `dockerhub-creds`: Docker Hub username and password or access token
+- `eks-kubeconfig`: the kubeconfig file for the EKS cluster
+
+Enable a GitHub webhook or Jenkins SCM polling to trigger automatically after a source change:
+
+```text
+GitHub → Settings → Webhooks → Jenkins webhook URL
+```
+
+For polling, configure:
+
+```text
+H/2 * * * *
+```
+
+### Image and deployment automation
+
+The pipeline builds `muralee84/finsecure-pay:${BUILD_NUMBER}`, pushes it, and updates the Kubernetes Deployment image. Rollout completion is checked with `kubectl rollout status`.
+
+```bash
+./scripts/rollout.sh 2.0.1
+kubectl rollout history deployment/finsecure-pay -n finsecure-pay
+```
+
+Rollback to the previous successful Deployment revision:
+
+```bash
+./scripts/rollback.sh finsecure-pay finsecure-pay
+kubectl rollout status deployment/finsecure-pay -n finsecure-pay --timeout=5m
+```
+
+Or run the Jenkins job with `ENABLE_ROLLBACK=true`.
+
+### Controlled failed-test evidence
+
+Execute the local demonstration script:
+
+```bash
+chmod +x scripts/demo_failed_test.sh
+./scripts/demo_failed_test.sh
+```
+
+The script temporarily adds a failing test and restores `tests/test_app.py` automatically. In Jenkins, this failure stops the pipeline before `Container Build`, `Push`, or `Deploy`.
+
+Capture screenshots of:
+
+- Jenkins console: `Checkout`, `Build`, and `Test` stages
+- Jenkins test result with the intentional failure
+- A release not appearing in Docker Hub or Kubernetes
+- Successful build number and `Container Build`, `Push`, and `Deploy` stages
+- `kubectl rollout history` and `kubectl rollout undo` rollback output
