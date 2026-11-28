@@ -1,8 +1,12 @@
+import os
+
 from fastapi import FastAPI
 from pydantic import BaseModel
 from decimal import Decimal
 
-app = FastAPI(title="FinSecure Pay", version="1.0.0")
+SERVICE_NAME = os.getenv("SERVICE_NAME", "FinSecure Pay")
+
+app = FastAPI(title=SERVICE_NAME, version="1.0.0")
 
 
 class Transaction(BaseModel):
@@ -24,7 +28,7 @@ SUPPORTED_CURRENCIES = {"USD", "EUR", "GBP", "SGD"}
 
 @app.get("/health")
 def health():
-    return {"status": "UP", "service": "FinSecure Pay"}
+    return {"status": "UP", "service": SERVICE_NAME}
 
 
 @app.post("/validate", response_model=ValidationResult)

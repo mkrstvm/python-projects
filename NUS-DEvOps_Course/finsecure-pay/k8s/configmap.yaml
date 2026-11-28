@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: finsecure-pay-config
+  namespace: finsecure-pay
+data:
+  APP_HOST: "0.0.0.0"
+  APP_PORT: "8080"
+  SERVICE_NAME: "FinSecure Pay"
