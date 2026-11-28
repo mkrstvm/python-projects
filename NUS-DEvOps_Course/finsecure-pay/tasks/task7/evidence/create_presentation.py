@@ -101,7 +101,7 @@ add_bullets(slide, ["FastAPI endpoints: /health and /validate", "Rules: required
 add_picture(slide, Path(__file__).parents[2] / "task1/evidence/unit-tests.png", 7.45, 1.55, 5.0, 2.81)
 add_picture(slide, Path(__file__).parents[2] / "task1/evidence/git-history.png", 7.45, 4.55, 5.0, 2.81)
 add_link(slide, "GitHub repository", "https://github.com/mkrstvm/python-projects", 0.82, 5.55)
-add_link(slide, "Application folder", "NUS-DEvOps_Course/finsecure-pay", 0.82, 6.02)
+add_link(slide, "FinSecure Pay path", "https://github.com/mkrstvm/python-projects/tree/main/NUS-DEvOps_Course/finsecure-pay", 0.82, 6.02)
 add_footer(slide, 3)
 
 # Slide 4
@@ -164,7 +164,7 @@ add_footer(slide, 9)
 
 # Slide 10
 slide = prs.slides.add_slide(prs.slide_layouts[6]); add_title(slide, "Evidence, lessons learned and future improvements")
-add_bullets(slide, ["GitHub: https://github.com/mkrstvm/python-projects", "Docker Hub: https://hub.docker.com/repositories/muralee84", "Evidence index: tasks/README.md", "Design document: tasks/task7/evidence/design-document.md", "Architecture: tasks/task7/evidence/architecture.mmd", "Demo script: tasks/task7/evidence/demo-script.md"], y=1.45, h=3.3, size=16)
+add_bullets(slide, ["GitHub project: https://github.com/mkrstvm/python-projects/tree/main/NUS-DEvOps_Course/finsecure-pay", "Docker Hub: https://hub.docker.com/repositories/muralee84", "Evidence index: tasks/README.md", "Design document: tasks/task7/evidence/design-document.md", "Architecture: tasks/task7/evidence/architecture.mmd", "Demo script: tasks/task7/evidence/demo-script.md"], y=1.45, h=3.3, w=7.0, size=14)
 add_card(slide, 0.8, 4.75, 5.7, 1.55, "Lessons", "Immutable tags, separate secrets, probes, gates and logs improve delivery reliability.", TEAL)
 add_card(slide, 6.75, 4.75, 5.75, 1.55, "Future improvements", "GitOps/Helm, TLS, managed secrets, autoscaling, ELK, SBOM/signing and human-governed AI triage.", BLUE)
 add_picture(slide, Path(__file__).parents[2] / "task7/evidence/submission-status.png", 7.0, 1.45, 5.5, 3.1)

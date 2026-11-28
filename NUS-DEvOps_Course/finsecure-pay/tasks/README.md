@@ -1,5 +1,9 @@
 # FinSecure Pay — Capstone Task Evidence
 
+**Repository:** https://github.com/mkrstvm/python-projects
+
+**Project path:** https://github.com/mkrstvm/python-projects/tree/main/NUS-DEvOps_Course/finsecure-pay
+
 | Task | Folder | Status |
 |---|---|---|
 | 1 — Application Development and Version Control | [task1](task1/README.md) | Implemented; Git evidence in repository history |

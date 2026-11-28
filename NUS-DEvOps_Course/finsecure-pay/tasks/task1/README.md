@@ -13,3 +13,7 @@ Implementation:
 - [Git history screenshot](evidence/git-history.png)
 - [Git history log](evidence/git-history.txt)
 - [Complete evidence inventory](../evidence-inventory.md)
+
+## Repository
+
+- [NUS-DEvOps_Course/finsecure-pay on GitHub](https://github.com/mkrstvm/python-projects/tree/main/NUS-DEvOps_Course/finsecure-pay)

@@ -1,5 +1,9 @@
 # Evidence Inventory
 
+**Repository:** https://github.com/mkrstvm/python-projects
+
+**Project path:** https://github.com/mkrstvm/python-projects/tree/main/NUS-DEvOps_Course/finsecure-pay
+
 ## Task 1 — Application Development and Version Control
 
 - `task1/evidence/unit-tests.png` — passing unit-test visual summary
