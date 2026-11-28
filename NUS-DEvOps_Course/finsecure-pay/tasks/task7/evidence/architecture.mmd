@@ -1,0 +1,39 @@
+flowchart LR
+    DEV[Developer] -->|Push| GH[GitHub Repository]
+    GH -->|Webhook or SCM poll| J[Jenkins CI/CD]
+
+    subgraph PIPELINE[Jenkins Pipeline]
+        J --> CHECKOUT[Checkout]
+        CHECKOUT --> BUILD[Build]
+        BUILD --> TEST[Test + JUnit]
+        TEST --> PACKAGE[Package]
+        PACKAGE --> SEC[Static + Dependency Scans]
+        SEC --> CB[Container Build]
+        CB --> CS[Trivy Gate]
+        CS -->|Approved| PUSH[Push Image]
+    end
+
+    PUSH --> DH[(Docker Hub Registry)]
+    DH --> EKS[Amazon EKS Deployment]
+
+    subgraph EKS[Amazon EKS]
+        LB[LoadBalancer Service]
+        LB --> POD1[FinSecure Pay Pod 1]
+        LB --> POD2[FinSecure Pay Pod 2]
+        CM[ConfigMap] --> POD1
+        CM --> POD2
+    end
+
+    USER[Client or Tester] -->|HTTPS or HTTP| LB
+
+    POD1 -->|/metrics| PROM[Prometheus]
+    POD2 -->|/metrics| PROM
+    PROM --> GRAF[Grafana Dashboard]
+    PROM --> ALERT[Alertmanager]
+    ALERT --> EMAIL[Jenkins Email / Webhook]
+
+    POD1 -->|Logs| LOGS[kubectl / Centralized Logging]
+    POD2 -->|Logs| LOGS
+
+    TEST -->|Failure| STOP[Stop Pipeline]
+    CS -->|HIGH or CRITICAL| STOP

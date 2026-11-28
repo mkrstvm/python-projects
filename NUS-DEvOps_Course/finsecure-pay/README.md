@@ -217,3 +217,142 @@ Capture screenshots of:
 - A release not appearing in Docker Hub or Kubernetes
 - Successful build number and `Container Build`, `Push`, and `Deploy` stages
 - `kubectl rollout history` and `kubectl rollout undo` rollback output
+
+## Task 5 — DevSecOps and Security Integration
+
+The Jenkins `Security Checks` stage runs:
+
+- Ruff static analysis and formatting validation
+- Bandit Python security analysis
+- `pip-audit` dependency vulnerability scanning
+- Trivy container image scanning
+- A release gate that blocks `HIGH` or `CRITICAL` Trivy findings
+
+### Security reports
+
+```bash
+mkdir -p security-reports
+./scripts/security_scan.sh
+./scripts/security_gate_demo.sh
+```
+
+Reports are stored in `security-reports/` and archived by Jenkins:
+
+- `ruff` console output
+- `bandit.json`
+- `pip-audit.json`
+- `trivy-BUILD.json`
+- `trivy-summary.json`
+
+A dependency audit identified vulnerable `pytest` and `starlette` versions. The remediation updates `pytest` to `9.0.3` and upgrades FastAPI to `0.165.0`; rerun the audit to demonstrate a clean build.
+
+### Controlled blocked release
+
+```bash
+./scripts/security_gate_demo.sh
+```
+
+The demo returns exit code `1` and prints:
+
+```text
+SECURITY GATE BLOCKED: controlled critical finding 1
+```
+
+Capture this Jenkins console output to demonstrate that the security stage prevents later Push and Deploy stages.
+
+### Real container gate
+
+After building and tagging the image:
+
+```bash
+chmod +x scripts/container_scan_gate.sh
+./scripts/container_scan_gate.sh muralee84/finsecure-pay:2.0.0 2
+```
+
+The script creates `security-reports/trivy-2.json` and `security-reports/trivy-summary.json`. It exits nonzero when either HIGH or CRITICAL findings are present.
+
+### Secret management
+
+Jenkins credentials must be configured in the Jenkins credential store, never in `Jenkinsfile` or Git:
+
+- `dockerhub-creds`: Docker Hub username and access token
+- `eks-kubeconfig`: kubeconfig Secret file
+
+The pipeline consumes Docker credentials through `withCredentials`, writes the password through stdin, and logs out afterward. Kubernetes credentials are exposed only through the Jenkins temporary kubeconfig file. Do not commit Docker tokens, AWS keys, kubeconfig contents, or passwords.
+
+## Task 6 — Monitoring, Alerting and Logging
+
+### Metrics
+
+The application exposes Prometheus metrics at `GET /metrics`, including:
+
+- `finsecure_requests_total`: HTTP count by method, route, and status
+- `finsecure_request_duration_seconds`: HTTP latency histogram
+- `finsecure_validation_total`: successful and failed validation count
+
+Run locally:
+
+```bash
+uvicorn app:app --host 0.0.0.0 --port 8080
+curl http://localhost:8080/metrics
+```
+
+Prometheus configuration is in `monitoring/prometheus.yaml`. It discovers and scrapes FinSecure Pay pods in the `finsecure-pay` namespace.
+
+### Grafana dashboard
+
+Import `monitoring/grafana-dashboard.json` into Grafana. The dashboard contains live panels for:
+
+- HTTP request rate
+- Validation success versus failure
+- Request latency p95
+
+### Alert threshold
+
+`monitoring/prometheus-alerts.yaml` contains:
+
+- `FinSecureNoHealthyTargets`: fires when no application target is scrapeable for one minute
+- `FinSecureHighValidationFailureRate`: fires when the five-minute failure ratio exceeds 50 percent for two minutes
+
+Deliberately trigger the validation alert:
+
+```bash
+chmod +x scripts/trigger_alert.sh
+./scripts/trigger_alert.sh
+```
+
+Capture Prometheus Alert Manager evidence showing `pending` then `firing`, plus Grafana evidence of the increased failure metric.
+
+### Notifications
+
+Jenkins sends Email Extension notifications for successful and failed builds. Configure Jenkins SMTP in **Manage Jenkins → System** and store the recipient as a Jenkins environment variable or parameter named `CAPSTONE_NOTIFY_EMAIL`. Do not place an email password in source control.
+
+Alertmanager-to-Jenkins webhook configuration is in `monitoring/alertmanager.yaml`. Send a controlled notification event with:
+
+```bash
+export ALERTMANAGER_WEBHOOK_URL="YOUR_JENKINS_WEBHOOK_URL"
+chmod +x scripts/notify_demo.sh
+./scripts/notify_demo.sh
+```
+
+Capture the received email or Jenkins webhook event as notification evidence.
+
+### Application logs and troubleshooting
+
+Use Kubernetes logs to troubleshoot an application pod:
+
+```bash
+kubectl get pods -n finsecure-pay
+kubectl logs <finsecure-pay-pod> -n finsecure-pay
+kubectl logs <finsecure-pay-pod> -n finsecure-pay --previous
+kubectl logs -l app=finsecure-pay -n finsecure-pay --tail=200 --timestamps
+kubectl describe pod <finsecure-pay-pod> -n finsecure-pay
+kubectl get events -n finsecure-pay --sort-by=.metadata.creationTimestamp
+```
+
+Forward Prometheus or Grafana locally for setup validation:
+
+```bash
+kubectl port-forward -n finsecure-pay service/prometheus 9090:9090
+kubectl port-forward -n finsecure-pay service/grafana 3000:3000
+```

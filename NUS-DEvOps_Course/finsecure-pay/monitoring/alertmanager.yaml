@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: finsecure-alertmanager-config
+  namespace: finsecure-pay
+data:
+  alertmanager.yml: |
+    route:
+      receiver: jenkins-notification
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 4h
+    receivers:
+      - name: jenkins-notification
+        webhook_configs:
+          - url: "http://jenkins.jenkins.svc.cluster.local:8080/generic-webhook-trigger/invoke"
+            send_resolved: true

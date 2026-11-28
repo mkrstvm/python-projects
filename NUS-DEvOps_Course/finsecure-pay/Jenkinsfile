@@ -59,14 +59,36 @@ pipeline {
 
         stage('Security Checks') {
             steps {
-                sh 'python3 -m compileall -q app.py'
-                echo 'Security scan gate added in Task 5; no release-blocking finding is enabled yet.'
+                sh '''
+                    mkdir -p security-reports
+                    python3 -m pip install --upgrade pip
+                    python3 -m pip install -r requirements-security.txt
+                    python3 -m ruff check app.py tests --output-format=github
+                    python3 -m ruff format --check app.py tests
+                    python3 -m bandit -r app.py -f json -o security-reports/bandit.json
+                    python3 -m pip_audit -r requirements.txt --format json --output security-reports/pip-audit.json
+                '''
+                archiveArtifacts artifacts: 'security-reports/*', allowEmptyArchive: true, fingerprint: true
             }
         }
 
         stage('Container Build') {
             steps {
                 sh 'docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" -t "${IMAGE_NAME}:latest" .'
+            }
+        }
+
+        stage('Container Scan') {
+            steps {
+                sh 'scripts/container_scan_gate.sh "${IMAGE_NAME}:${IMAGE_TAG}" "${BUILD_NUMBER}"'
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'security-reports/*', allowEmptyArchive: true, fingerprint: true
+                }
+                failure {
+                    echo 'SECURITY GATE BLOCKED: HIGH or CRITICAL container findings prevent image push and deployment.'
+                }
             }
         }
 
@@ -133,9 +155,21 @@ pipeline {
     post {
         success {
             echo "Successfully rolled out ${IMAGE_NAME}:${IMAGE_TAG}"
+            emailext(
+                subject: "FinSecure Pay BUILD SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "Build: ${env.BUILD_URL}\nImage: ${IMAGE_NAME}:${IMAGE_TAG}\nNamespace: ${KUBE_NAMESPACE}",
+                to: '${CAPSTONE_NOTIFY_EMAIL}',
+                attachLog: true
+            )
         }
         failure {
             echo 'Pipeline failed; deployment was not attempted if an earlier stage failed.'
+            emailext(
+                subject: "FinSecure Pay BUILD FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "Build failed: ${env.BUILD_URL}\nCheck Jenkins console, test results, or security reports.",
+                to: '${CAPSTONE_NOTIFY_EMAIL}',
+                attachLog: true
+            )
         }
         always {
             sh 'docker logout || true'

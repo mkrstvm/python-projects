@@ -1,0 +1,9 @@
+[project]
+name = "finsecure-pay"
+version = "1.0.0"
+description = "FinSecure Pay transaction validation API"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]

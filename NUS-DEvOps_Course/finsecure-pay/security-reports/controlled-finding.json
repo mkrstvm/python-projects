@@ -1,0 +1,10 @@
+{
+  "Results": [
+    {
+      "Target": "controlled-remediation-demo",
+      "Vulnerabilities": [
+        {"Severity": "CRITICAL", "VulnerabilityID": "CVE-DEMO-001", "PkgName": "demo-package"}
+      ]
+    }
+  ]
+}

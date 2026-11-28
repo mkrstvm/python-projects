@@ -1,0 +1,28 @@
+{
+  "title": "FinSecure Pay Operations",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "panels": [
+    {
+      "title": "HTTP Request Rate",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [{"expr": "sum(rate(finsecure_requests_total[5m]))", "legendFormat": "requests/sec"}] 
+    },
+    {
+      "title": "Validation Success vs Failure",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "sum(rate(finsecure_validation_total{result='success'}[5m]))", "legendFormat": "success"},
+        {"expr": "sum(rate(finsecure_validation_total{result='failure'}[5m]))", "legendFormat": "failure"}
+      ]
+    },
+    {
+      "title": "Request Latency p95",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "targets": [{"expr": "histogram_quantile(0.95, sum(rate(finsecure_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p95 seconds"}] 
+    }
+  ]
+}

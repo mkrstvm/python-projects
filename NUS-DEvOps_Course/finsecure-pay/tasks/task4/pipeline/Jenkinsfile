@@ -1,0 +1,179 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+    }
+
+    environment {
+        IMAGE_NAME = 'muralee84/finsecure-pay'
+        IMAGE_TAG = "${env.BUILD_NUMBER}"
+        KUBE_NAMESPACE = 'finsecure-pay'
+        DEPLOYMENT_NAME = 'finsecure-pay'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                sh 'git rev-parse --short HEAD'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh '''
+                    python3 -m venv .venv
+                    .venv/bin/python -m pip install --upgrade pip
+                    .venv/bin/python -m pip install -r requirements.txt
+                '''
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh '.venv/bin/python -m pytest --junitxml=test-results.xml'
+            }
+            post {
+                always {
+                    junit 'test-results.xml'
+                }
+                failure {
+                    echo 'Test failure detected; later stages, image push, and deployment are blocked.'
+                }
+            }
+        }
+
+        stage('Package') {
+            steps {
+                sh '''
+                    mkdir -p dist
+                    tar --exclude=.git --exclude=.venv --exclude=.pytest_cache \
+                        -czf dist/finsecure-pay-${BUILD_NUMBER}.tar.gz app.py requirements.txt Dockerfile k8s
+                '''
+                archiveArtifacts artifacts: 'dist/*.tar.gz', fingerprint: true
+            }
+        }
+
+        stage('Security Checks') {
+            steps {
+                sh '''
+                    mkdir -p security-reports
+                    python3 -m pip install --upgrade pip
+                    python3 -m pip install -r requirements-security.txt
+                    python3 -m ruff check app.py tests --output-format=github
+                    python3 -m ruff format --check app.py tests
+                    python3 -m bandit -r app.py -f json -o security-reports/bandit.json
+                    python3 -m pip_audit -r requirements.txt --format json --output security-reports/pip-audit.json
+                '''
+                archiveArtifacts artifacts: 'security-reports/*', allowEmptyArchive: true, fingerprint: true
+            }
+        }
+
+        stage('Container Build') {
+            steps {
+                sh 'docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" -t "${IMAGE_NAME}:latest" .'
+            }
+        }
+
+        stage('Container Scan') {
+            steps {
+                sh 'scripts/container_scan_gate.sh "${IMAGE_NAME}:${IMAGE_TAG}" "${BUILD_NUMBER}"'
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'security-reports/*', allowEmptyArchive: true, fingerprint: true
+                }
+                failure {
+                    echo 'SECURITY GATE BLOCKED: HIGH or CRITICAL container findings prevent image push and deployment.'
+                }
+            }
+        }
+
+        stage('Push') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASSWORD'
+                )]) {
+                    sh '''
+                        echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker push "${IMAGE_NAME}:${IMAGE_TAG}"
+                        docker push "${IMAGE_NAME}:latest"
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                withCredentials([file(
+                    credentialsId: 'eks-kubeconfig',
+                    variable: 'KUBECONFIG_FILE'
+                )]) {
+                    sh '''
+                        export KUBECONFIG="$KUBECONFIG_FILE"
+                        kubectl set image deployment/${DEPLOYMENT_NAME} \
+                            finsecure-pay="${IMAGE_NAME}:${IMAGE_TAG}" \
+                            -n ${KUBE_NAMESPACE}
+                        kubectl rollout status deployment/${DEPLOYMENT_NAME} \
+                            -n ${KUBE_NAMESPACE} --timeout=5m
+                        kubectl get deployment ${DEPLOYMENT_NAME} -n ${KUBE_NAMESPACE}
+                        kubectl get pods -n ${KUBE_NAMESPACE} -l app=${DEPLOYMENT_NAME} -o wide
+                    '''
+                }
+            }
+        }
+
+        stage('Rollback') {
+            when { expression { params.ENABLE_ROLLBACK == true } }
+            steps {
+                withCredentials([file(
+                    credentialsId: 'eks-kubeconfig',
+                    variable: 'KUBECONFIG_FILE'
+                )]) {
+                    sh '''
+                        export KUBECONFIG="$KUBECONFIG_FILE"
+                        kubectl rollout undo deployment/${DEPLOYMENT_NAME} \
+                            -n ${KUBE_NAMESPACE}
+                        kubectl rollout status deployment/${DEPLOYMENT_NAME} \
+                            -n ${KUBE_NAMESPACE} --timeout=5m
+                        kubectl get pods -n ${KUBE_NAMESPACE} -l app=${DEPLOYMENT_NAME} -o wide
+                    '''
+                }
+            }
+        }
+    }
+
+    parameters {
+        booleanParam(name: 'ENABLE_ROLLBACK', defaultValue: false, description: 'Roll back the Deployment to the previous successful ReplicaSet')
+    }
+
+    post {
+        success {
+            echo "Successfully rolled out ${IMAGE_NAME}:${IMAGE_TAG}"
+            emailext(
+                subject: "FinSecure Pay BUILD SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "Build: ${env.BUILD_URL}\nImage: ${IMAGE_NAME}:${IMAGE_TAG}\nNamespace: ${KUBE_NAMESPACE}",
+                to: '${CAPSTONE_NOTIFY_EMAIL}',
+                attachLog: true
+            )
+        }
+        failure {
+            echo 'Pipeline failed; deployment was not attempted if an earlier stage failed.'
+            emailext(
+                subject: "FinSecure Pay BUILD FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: "Build failed: ${env.BUILD_URL}\nCheck Jenkins console, test results, or security reports.",
+                to: '${CAPSTONE_NOTIFY_EMAIL}',
+                attachLog: true
+            )
+        }
+        always {
+            sh 'docker logout || true'
+            cleanWs()
+        }
+    }
+}
