@@ -297,11 +297,18 @@ uvicorn app:app --host 0.0.0.0 --port 8080
 curl http://localhost:8080/metrics
 ```
 
-Prometheus configuration is in `monitoring/prometheus.yaml`. It discovers and scrapes FinSecure Pay pods in the `finsecure-pay` namespace.
+The monitoring stack is deployable with the application through `kubectl apply -k k8s/`. It creates:
+
+- Prometheus and Kubernetes pod-discovery configuration
+- Alertmanager with alert routing configuration
+- Grafana with the Prometheus datasource and **FinSecure Pay Operations** dashboard
+- Prometheus rules for no healthy targets and high validation failure rate
+
+Prometheus configuration is maintained in `monitoring/prometheus.yaml`; `k8s/prometheus-config.yaml` provides the Kustomize-deployed copy. Prometheus discovers application pods in `finsecure-pay` by the `app=finsecure-pay` pod label.
 
 ### Grafana dashboard
 
-Import `monitoring/grafana-dashboard.json` into Grafana. The dashboard contains live panels for:
+The dashboard is available as `monitoring/grafana-dashboard.json` for manual import. The deployed Kustomization provisions it automatically with live panels for:
 
 - HTTP request rate
 - Validation success versus failure
@@ -317,11 +324,11 @@ Import `monitoring/grafana-dashboard.json` into Grafana. The dashboard contains 
 Deliberately trigger the validation alert:
 
 ```bash
-chmod +x scripts/trigger_alert.sh
-./scripts/trigger_alert.sh
+kubectl port-forward -n finsecure-pay service/finsecure-pay 8081:80
+SERVICE_URL=http://127.0.0.1:8081 ./scripts/trigger_alert.sh
 ```
 
-Capture Prometheus Alert Manager evidence showing `pending` then `firing`, plus Grafana evidence of the increased failure metric.
+Observe pending and firing states in Prometheus, then verify the increased failure metric in Grafana.
 
 ### Notifications
 
@@ -337,6 +344,28 @@ chmod +x scripts/notify_demo.sh
 
 Capture the received email or Jenkins webhook event as notification evidence.
 
+### Deploy and access monitoring locally
+
+Deploy or update the complete application and monitoring stack:
+
+```bash
+kubectl apply -k k8s/
+kubectl rollout status deployment/prometheus -n finsecure-pay --timeout=5m
+kubectl rollout status deployment/alertmanager -n finsecure-pay --timeout=5m
+kubectl rollout status deployment/grafana -n finsecure-pay --timeout=5m
+kubectl get pods,services -n finsecure-pay
+```
+
+Forward the monitoring services locally:
+
+```bash
+kubectl port-forward -n finsecure-pay service/prometheus 9090:9090
+kubectl port-forward -n finsecure-pay service/grafana 3000:3000
+kubectl port-forward -n finsecure-pay service/alertmanager 9093:9093
+```
+
+Open Prometheus at http://127.0.0.1:9090, Grafana at http://127.0.0.1:3000, and Alertmanager at http://127.0.0.1:9093. Grafana defaults to `admin` / `admin` for this course deployment.
+
 ### Application logs and troubleshooting
 
 Use Kubernetes logs to troubleshoot an application pod:
@@ -348,11 +377,4 @@ kubectl logs <finsecure-pay-pod> -n finsecure-pay --previous
 kubectl logs -l app=finsecure-pay -n finsecure-pay --tail=200 --timestamps
 kubectl describe pod <finsecure-pay-pod> -n finsecure-pay
 kubectl get events -n finsecure-pay --sort-by=.metadata.creationTimestamp
-```
-
-Forward Prometheus or Grafana locally for setup validation:
-
-```bash
-kubectl port-forward -n finsecure-pay service/prometheus 9090:9090
-kubectl port-forward -n finsecure-pay service/grafana 3000:3000
 ```

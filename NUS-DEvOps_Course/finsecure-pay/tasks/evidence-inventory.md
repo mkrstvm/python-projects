@@ -49,10 +49,10 @@ Live Jenkins and successful rollout screenshots remain pending Jenkins and EKS d
 ## Task 6 — Monitoring, Alerting and Logging
 
 - `task6/evidence/metrics-results.png` — metrics runtime visual summary
-- `task6/evidence/metrics-runtime.txt` — `/health`, invalid validation, and `/metrics` runtime output
+- `task6/evidence/metrics-runtime.txt` — `/health`, invalid validation, `/metrics`, and live Kubernetes monitoring runtime evidence
 - Implementation: `task6/monitoring/`
 
-Live Grafana, Prometheus alert firing, and notification screenshots remain pending deployed monitoring infrastructure.
+Live Grafana, Prometheus, and controlled-alert infrastructure is deployed. Screenshot capture remains optional evidence for Prometheus alert state and Grafana notification panels.
 
 ## Task 7 — Documentation and Submission
 
